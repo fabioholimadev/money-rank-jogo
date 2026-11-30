@@ -38,3 +38,14 @@
 
 O leitor/gerador usa a distribuição ZXing.Net para Unity. Os avisos de licença
 Apache 2.0 e MIT estão em `Assets/_MoneyRank/ThirdParty/ZXing/`.
+
+## Modo online da cena V4 (2026-11-29)
+
+- Menu inicial → **Jogar Online** → criar sala (recebe um código) ou entrar com o código. Sem tabuleiro físico, display ou mestre.
+- Autoridade: `Domain/V4/Online/V4OnlineHost` roda no aparelho que criou a sala; os demais só enviam intenções.
+  Dados e moeda são sorteados pela sala. Estado completo comprimido e enviado em blocos (`NetFraming`).
+- Rede: `PresentationV4/V4OnlineRoom` (Unity Sessions + Relay + mensagens nomeadas do Netcode).
+- Dois jogos no mesmo PC para teste: abra o segundo com `-mrprofile 2` (identidade separada).
+- Coberto por testes automatizados somente com sala em memória. **Ainda não testado com os serviços da Unity**: exige
+  Authentication, Sessions e Relay habilitados no Cloud Project (passos acima) e dois aparelhos/instâncias.
+- Pendências: save/retomada online, saída/entrada no meio, leitura de QR na cena V4. Ver `OPEN_DECISIONS.md`.

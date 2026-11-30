@@ -32,7 +32,7 @@ namespace MoneyRank.Tests.PlayMode.V4
         }
 
         /// <summary>Renders the main camera (with the UI canvas switched to camera space) into a PNG; works headless in batch mode.</summary>
-        private static IEnumerator Shot(string name, int width = 1600, int height = 900)
+        internal static IEnumerator Shot(string name, int width = 1600, int height = 900)
         {
             yield return null;
             var cam = Camera.main;
@@ -43,6 +43,10 @@ namespace MoneyRank.Tests.PlayMode.V4
             cam.targetTexture = rt;
             foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f; }
             yield return null; yield return null;       // lets the CanvasScaler and the camera adapt to the target aspect
+            // Regenerates the text meshes at the target scale, otherwise some labels come out blurred in the capture.
+            foreach (var text in Object.FindObjectsByType<Text>(FindObjectsSortMode.None)) text.SetAllDirty();
+            yield return null;
+            LogClippedTexts(name);
             cam.Render();
             cam.targetTexture = previous;
             for (var i = 0; i < canvases.Count; i++) canvases[i].renderMode = modes[i];
@@ -59,6 +63,18 @@ namespace MoneyRank.Tests.PlayMode.V4
             Assert.That(distinct, Is.GreaterThan(6), name + " looks blank");
         }
 
+        /// <summary>Truncated labels disappear silently, so every one that does not fit its box is listed in the log.</summary>
+        private static void LogClippedTexts(string shot)
+        {
+            foreach (var t in Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
+            {
+                if (!t.gameObject.activeInHierarchy || t.text.Length == 0 || t.verticalOverflow != VerticalWrapMode.Truncate) continue;
+                var rect = t.rectTransform.rect;
+                var needed = t.resizeTextForBestFit ? (t.cachedTextGenerator.characterCountVisible < t.text.Length ? 1 : 0) : (t.preferredHeight > rect.height + 1f ? 1 : 0);
+                if (needed > 0) Debug.Log("[CLIPPED] " + shot + " | " + t.transform.parent.name + " | " + rect.width + "x" + rect.height + " | " + t.text.Replace('\n', ' '));
+            }
+        }
+
         private static IEnumerator Wait(float seconds)
         {
             var until = Time.realtimeSinceStartup + seconds;
@@ -72,6 +88,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Wait(0.6f);
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             try
             {
                 yield return Shot("cap_01_setup");
@@ -117,6 +135,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Wait(0.5f);
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             try
             {
                 Assert.That(Click("4"), Is.True);
@@ -158,6 +178,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Wait(0.5f);
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             try
             {
                 Assert.That(Click("4"), Is.True);
@@ -168,6 +190,10 @@ namespace MoneyRank.Tests.PlayMode.V4
                 var s = boot.Session.S;
                 yield return Shot("pt_01_rules_1920", 1920, 1080);      // opens by itself at match start
                 yield return Shot("pt_01_rules_1280", 1280, 720);
+                yield return Shot("pt_01_rules_1024", 1024, 768);
+                Assert.That(Click("Glossário"), Is.True); yield return Wait(0.3f);
+                yield return Shot("pt_07_glossary_1920", 1920, 1080);
+                yield return Shot("pt_07_glossary_1024", 1024, 768);
                 Click("Fechar"); yield return Wait(0.2f);
 
                 Assert.That(Click("Jogadores"), Is.True); yield return Wait(0.3f);
@@ -209,6 +235,33 @@ namespace MoneyRank.Tests.PlayMode.V4
                 }
                 yield return Wait(0.3f);
                 yield return Shot("pt_06_year_summary", 1920, 1080);
+                Click("Continuar a partida"); yield return Wait(0.2f);
+                // five cards: one player leaves and another joins at the start of the year
+                s.CompletedRounds = boot.Session.Engine.Rules.RoundsPerYear; s.CurrentIndex = 0; s.ExtraRollsUsed = 0; s.RoundIndex = 99;
+                var leaving = s.Players[3].Id;
+                boot.Session.Exec(e => e.RemovePlayer(V4Session.NewCommandId(), leaving, "captura"));
+                var profession = boot.Session.Engine.FreeProfessions()[0];
+                var color = boot.Session.Engine.FreeColors()[0];
+                var joined = boot.Session.Exec(e => e.AddPlayer(V4Session.NewCommandId(), new V4PlayerSetup { Name = "Nova", ProfessionId = profession, Color = color }));
+                Assert.That(joined.Ok, Is.True, joined.Error);
+                yield return Wait(0.3f);
+                yield return Shot("pt_08_five_cards_1920", 1920, 1080);
+                yield return Shot("pt_08_five_cards_1024", 1024, 768);
+                Click("Jogadores"); yield return Wait(0.2f);
+                yield return Shot("pt_09_players_1024", 1024, 768);
+                Click("Fechar"); yield return Wait(0.2f);
+                Click("Histórico"); yield return Wait(0.2f);
+                yield return Shot("pt_10_history_1024", 1024, 768);
+                Click("Fechar"); yield return Wait(0.2f);
+                s.Players[0].Pawns[0].Completed = true;
+                foreach (var pawn in s.Players[0].Pawns) pawn.Completed = true;
+                boot.Session.Engine.CurrentPlayer.Position = 0;
+                Click("LANÇAR DADOS");
+                guard = 0; while (s.Phase == V4Phase.AwaitRoll && guard++ < 900) yield return null;
+                yield return Wait(0.3f);
+                Click("Selecionar", 2); yield return Wait(0.2f);
+                Click("CONFIRMAR"); yield return Wait(0.4f);
+                yield return Shot("pt_11_after_last_turn_1024", 1024, 768);
             }
             finally
             {
@@ -227,6 +280,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Wait(0.5f);
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             try
             {
                 Click("INICIAR PARTIDA");
@@ -240,6 +295,7 @@ namespace MoneyRank.Tests.PlayMode.V4
                 Click("Selecionar", 2); yield return Wait(0.3f);
                 Click("CONFIRMAR"); yield return Wait(0.5f);
                 yield return Shot("cap_10_coin_modal");
+                yield return Shot("cap_10_coin_modal_1024", 1024, 768);
                 boot.Hud.CoinSource = () => false;
                 Click("LANÇAR MOEDA");
                 yield return Wait(0.8f); yield return Shot("cap_11_coin_flying");

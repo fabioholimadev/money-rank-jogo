@@ -27,7 +27,7 @@ namespace MoneyRank.V4.Presentation
             _hud.AnimateDice = (a, b, done) => { if (_board != null) _board.RollDice(a, b, done); else done?.Invoke(); };
             _hud.AnimateCoin = (happy, done) => { if (_board != null) _board.FlipCoin(happy, done); else done?.Invoke(); };
             ShowcaseBoard();
-            _hud.ShowSetup();
+            _hud.ShowMenu();
         }
 
         private void ShowcaseBoard()
@@ -46,7 +46,7 @@ namespace MoneyRank.V4.Presentation
 
         private void StartSession(V4Session session)
         {
-            if (_session != null) _session.Changed -= OnChanged;
+            if (_session != null) { _session.Changed -= OnChanged; _session.Detach(); }
             _session = session;
             RebuildBoard(session.S);
             _session.Changed += OnChanged;
@@ -68,9 +68,13 @@ namespace MoneyRank.V4.Presentation
 
         private void ReturnToSetup()
         {
-            if (_session != null) { _session.Persist(); _session.Changed -= OnChanged; _session = null; }
+            var online = _session != null && _session.IsOnline;
+            var local = _session != null && !online;
+            if (_session != null) { _session.Persist(); _session.Changed -= OnChanged; _session.Detach(); _session = null; }
+            _hud.LeaveRoom();
             ShowcaseBoard();
-            _hud.ShowSetup();
+            // A local match goes back to its setup screen (new match); everything else goes back to the main menu.
+            if (local) _hud.ShowSetup(); else _hud.ShowMenu();
         }
 
         private void Update()
@@ -90,7 +94,8 @@ namespace MoneyRank.V4.Presentation
                     _pitch = Mathf.Clamp(_pitch - d.y * 0.2f, 25f, 82f);
                 }
                 var scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f) _dist = Mathf.Clamp(_dist - scroll * 0.012f, 10f, 32f);
+                var overUi = UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+                if (Mathf.Abs(scroll) > 0.01f && !overUi) _dist = Mathf.Clamp(_dist - scroll * 0.012f, 10f, 32f);
             }
             var cam = Camera.main;
             if (cam == null) return;

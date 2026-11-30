@@ -43,6 +43,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Frames();
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             Assert.That(boot, Is.Not.Null);
             Assert.That(boot.Session, Is.Null, "starts on the setup screen");
             try
@@ -76,7 +78,7 @@ namespace MoneyRank.Tests.PlayMode.V4
                 Assert.That(boot.Session.S.Phase, Is.EqualTo(V4Phase.AwaitRoll));
                 Assert.That(boot.Session.Engine.CurrentPlayer.Id, Is.EqualTo("p2"));
                 Assert.That(boot.Session.Engine.TotalCash(), Is.EqualTo(28260));
-                Assert.That(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.Contains("Carteira 450")), Is.True, "HUD shows the new balance");
+                Assert.That(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.name == "WalletValue" && t.text == "450"), Is.True, "HUD shows the new balance");
 
                 // save/restore in the middle of a pending decision keeps the very same decision
                 boot.Hud.DiceSource = () => (1, 1);                       // p2 rolls doubles: 1+1 = 2 -> H03 (opportunity) and a bonus roll afterwards
@@ -120,6 +122,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Frames();
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             try
             {
                 Assert.That(Click("INICIAR PARTIDA"), Is.True);
@@ -163,6 +167,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Frames();
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             // "Professora" is player 1's choice: in the second row that button is disabled, so the first match is the only clickable one
             var clickable = Object.FindObjectsByType<Button>(FindObjectsSortMode.None)
                 .Count(b => b.gameObject.activeInHierarchy && b.interactable && b.GetComponentInChildren<Text>() != null && b.GetComponentInChildren<Text>().text == "Professora");
