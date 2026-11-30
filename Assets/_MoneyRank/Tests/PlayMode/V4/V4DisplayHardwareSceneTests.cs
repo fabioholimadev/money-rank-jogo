@@ -35,6 +35,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return null; yield return null;
             var boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             Assert.That(Click("INICIAR PARTIDA"), Is.True);
             yield return null;
             var sessionId = boot.Session.S.SessionId;

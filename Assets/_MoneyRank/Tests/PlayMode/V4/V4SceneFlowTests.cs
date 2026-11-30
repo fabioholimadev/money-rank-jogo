@@ -53,6 +53,8 @@ namespace MoneyRank.Tests.PlayMode.V4
             yield return SceneManager.LoadSceneAsync("MoneyRankV4");
             yield return Frames();
             _boot = Object.FindAnyObjectByType<V4Bootstrap>();
+            _boot.Hud.ShowSetup();      // main menu -> local setup (the menu has its own test)
+            yield return null;
             Assert.That(Click("INICIAR PARTIDA"), Is.True);
             yield return Frames();
             _sessionId = _boot.Session.S.SessionId;
@@ -111,7 +113,7 @@ namespace MoneyRank.Tests.PlayMode.V4
             Assert.That(s.Pending, Is.Null);
             Assert.That(me.Wallet, Is.EqualTo(wallet - cost));
             Assert.That(me.HospitalTurnsRemaining, Is.GreaterThan(0));
-            Assert.That(Sees("HOSPITAL: perde"), Is.True, "the player card shows the hospital status");
+            Assert.That(Sees("HOSPITAL · "), Is.True, "the player card shows the hospital status");
             Assert.That(_boot.Session.Engine.TotalCash(), Is.EqualTo(28260));
         }
 
@@ -128,7 +130,7 @@ namespace MoneyRank.Tests.PlayMode.V4
             Assert.That(me.AbilityUsedThisYear, Is.True);
             Assert.That(me.Pawns[0].RouteIndex, Is.EqualTo(5), "double of 3 cells from base");
             Assert.That(Sees("FÔLEGO EXTRA"), Is.True, "the table sees the notice");
-            Assert.That(Sees("usada neste ano"), Is.True);
+            Assert.That(Sees("— usada"), Is.True);
         }
 
         [UnityTest]

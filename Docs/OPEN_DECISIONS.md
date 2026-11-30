@@ -132,3 +132,32 @@ de virar regra rígida sem aprovação.
   padrão e mantém o LCD 1602 como opção (`COFRE_DISPLAY_OLED 0`, não testado). Ainda falta: confirmar se o kit final usa OLED ou LCD,
   testar a legibilidade do OLED na mesa e validar o fluxo completo pelo painel do cofre dentro do jogo.
 
+
+## Menu inicial e modo online V4 (2026-11-29)
+
+Implementado com o padrão mais conservador (nunca decidir pelo jogador). Confirmar:
+
+- **DECISION_REQUIRED — anfitrião online.** Quem cria a sala também joga (ocupa uma das 4 vagas), escolhe a dificuldade/bateria
+  e inicia quando os outros marcam "Pronto". Não há mestre, desfazer, nem dados/moeda manuais.
+- **DECISION_REQUIRED — desconexão.** A vaga fica guardada e a partida espera o mesmo aparelho voltar. Se a pessoa não voltar
+  enquanto for a vez ou a decisão dela, a partida fica parada. Alternativas: prazo de tolerância, retirada pelo anfitrião.
+- **DECISION_REQUIRED — queda do anfitrião.** A partida online se perde: não há save online nem migração de anfitrião.
+- **DECISION_REQUIRED — entrada e saída no meio da partida online.** Não é permitido entrar depois de iniciada; não há comando
+  para retirar jogador.
+- **DECISION_REQUIRED — falta de caixa/troco sem dinheiro físico.** O motor continua pausando a partida; online só o anfitrião
+  pode liberar a pausa (`V4OnlineHost.HostMayClearLiquidity`). Liberar não cria dinheiro no banco.
+- **DECISION_REQUIRED — o que os outros veem durante uma decisão.** Veem só "Aguardando Fulano decidir" e o nome da casa.
+- **DECISION_REQUIRED — resgate da reserva online.** Permitido só ao jogador da vez ou ao dono da decisão aberta.
+- **DECISION_REQUIRED — privacidade fiscal no modo local** (revisão de jogabilidade): o resumo anual e os eventos recentes
+  mostram "sonegou" na tela coletiva, apesar de a V4 §2 reservar pendências ao mestre. Não alterado.
+- **DECISION_REQUIRED — recusar progressão de vida** (revisão de jogabilidade, não verificado no código): a V4 §10 permite
+  recusar, mas a casa H08 aparentemente não oferece a recusa. Conferir H08/H16/H24/H29 antes de mudar.
+
+## Interface V4 (revisão visual, 2026-11-29)
+
+- **DECISION_REQUIRED — celular.** A especificação visual (`Docs/V4/UI_VISUAL_SPEC.md` §6) atende computador (1280x720+) e tablet
+  horizontal (mínimo 1024x768). Celular não é atendido; `ONLINE_SETUP.md` cita entrada pelo celular. Se for meta, exige layout próprio.
+- **DECISION_REQUIRED — textos do glossário.** Os documentos não expandem a sigla "ISS" nem descrevem o significado temático de
+  "Toxina" e "Cortisol" (só a mecânica). O glossário do jogo traz apenas o que está documentado; confirmar as definições.
+- **DECISION_REQUIRED — privacidade fiscal em tela projetada.** Continua em aberto (ver acima): o painel Fiscal, o resumo anual,
+  os eventos recentes e o aviso na base da tela aparecem na mesma tela usada pelo mestre. Nada foi alterado.

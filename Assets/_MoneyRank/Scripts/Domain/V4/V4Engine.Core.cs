@@ -263,7 +263,8 @@ namespace MoneyRank.Domain.V4
             {
                 State.LiquidityBlocked = false;
                 State.LiquidityNote = null;
-                Log(null, "liquidity_cleared", null, null, "Ajuste físico de troco registrado: " + note);
+                var label = State.Config.Mode == "online" ? "Pausa por falta de caixa liberada: " : "Ajuste físico de troco registrado: ";
+                Log(null, "liquidity_cleared", null, null, label + note);
                 return V4Result.Success();
             }, allowWhileBlocked: true, recordUndo: false);
         }
