@@ -1,5 +1,5 @@
 ﻿id,profissao,salario_inicial,mult_conhecimento,mult_investimento,mult_cidadania,mult_toxina,mult_cortisol,mult_dividas,habilidade,descricao_habilidade,frequencia,status
-P01,Professora,250,2,1,1,1,1,2,Domínio do Conhecimento,Primeira barra de Conhecimento concluída a cada ano: avança o dobro de casas (automático).,anual,recuperado_conversa
+P01,Professora,250,2,1,1,1,2,2,Domínio do Conhecimento,Primeira barra de Conhecimento concluída a cada ano: avança o dobro de casas (automático).,anual,recuperado_conversa
 P02,Médica,700,1,1,1,1,2,1,Atendimento Especializado,"Uma vez por ano, tratamento particular pela metade (125 CRIA Coin); reduz um turno, mínimo um.",anual,recuperado_conversa
 P03,Economista,500,1,2,1,1,1,1,Planejamento Estratégico,Primeira barra de Investimento concluída a cada ano: avança o dobro de casas (automático).,anual,proposta_recuperada
 P04,Atleta,300,1,1,1,1,1,2,Fôlego Extra,"Automático, uma vez por ano: na primeira barra positiva concluída no ano, avança o dobro de casas. Não acumula entre anos e não pode ser recusado; o sistema avisa quando é aplicado.",anual,aprovado

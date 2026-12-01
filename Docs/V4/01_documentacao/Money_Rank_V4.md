@@ -353,12 +353,12 @@ Os fatores incidem nos ganhos-base e são combinados com a dificuldade.
 
 | Profissão | Salário | Conhec. | Invest. | Cidad. | Toxina | Cortisol | Dívidas |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Professora | 250 | 1,5 | 1 | 1,25 | 1 | 1 | 1,5 |
-| Médica | 700 | 1,25 | 1 | 1 | 0,75 | 1,5 | 1 |
-| Economista | 500 | 1 | 1,5 | 1 | 1 | 1,25 | 0,75 |
-| Atleta | 300 | 1 | 0,75 | 1 | 0,75 | 0,75 | 1,5 |
-| Empreendedora | 350 | 1 | 1,5 | 1,25 | 1 | 1,75 | 1 |
-| Motorista | 400 | 1 | 1,25 | 1 | 1,5 | 0,75 | 1,25 |
+| Professora | 250 | 2 | 1 | 1 | 1 | 2 | 2 |
+| Médica | 700 | 1 | 1 | 1 | 1 | 2 | 1 |
+| Economista | 500 | 1 | 2 | 1 | 1 | 1 | 1 |
+| Atleta | 300 | 1 | 1 | 1 | 1 | 1 | 2 |
+| Empreendedora | 350 | 1 | 2 | 1 | 1 | 2 | 1 |
+| Motorista | 400 | 1 | 1 | 1 | 2 | 1 | 1 |
 
 ### 16.3. Cartas de evolução por profissão
 
@@ -428,3 +428,6 @@ Pedidas pelo responsável do produto depois do playtest de 2 anos de jogo; **pre
 - **Mesa mais clara.** Resumo do fechamento do ano (salário, IR, parcerias e reserva de cada um), salário mostrado na decisão de IR, barras de atributo em 3 segmentos e painel de regras com multiplicadores e habilidades de cada jogador, aberto no início da partida.
 - **Tabuleiro.** Cofre público na posição 19 e Direto para o hospital na posição 28.
 - Parâmetros em `02_dados/parametros.json`: `positive_cycle_steps` = 3, `max_steps_per_positive_cycle` = 6, `hospital_stay_without_paying_option`, `athlete_ability_automatic`, `join_only_at_year_start`.
+
+## 19. Ajuste de balanceamento solicitado em 01/12/2026
+- Professora: multiplicador de Cortisol aumentado de ×1 para ×2. O valor inicial da barra continua em zero; o ajuste aumenta os ganhos de Cortisol recebidos em eventos.
