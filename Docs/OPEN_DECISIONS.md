@@ -90,3 +90,45 @@ de virar regra rígida sem aprovação.
   pendente de decisão editorial. As cartas X/Y/Z são somente protótipos sem efeitos.
 - O sandbox ainda usa três atributos genéricos, dois personagens genéricos e
   caminho interno de seis posições; esses dados continuam temporários.
+
+## V4 — decisões pendentes registradas pela integração (`DECISION_REQUIRED`)
+
+- **DECISION_REQUIRED — ritmo do Ludo / duração da partida.** Nas simulações (`Docs/V4/05_validacao/resultado_simulacao_bots_gananciosos.csv`),
+  após 71–86 rodadas (≈24–29 anos de jogo) o líder de bots gananciosos concluiu 1–2 dos 4 peões (progresso 64–130 de 228 posições).
+  Por extrapolação linear a partida levaria 150–250 rodadas, o que é inviável no kit físico. Bots não são jogadores humanos e as regras
+  V4 são parâmetros de pré-teste, por isso **nenhum número foi alterado**. Candidatos configuráveis para a bateria 2: limiar da barra (3),
+  `max_steps_per_positive_cycle`, custo/benefício dos ganhos-base, número de peões. Decidir após as partidas físicas da bateria 1.
+- **Fiscalização e moeda TRISTE na sonegação.** Implementado: +1 Cortisol só quando a multa é efetivamente paga; se não há recursos
+  (autuado) aplica-se apenas +3 Dívidas. Na fiscalização com moeda TRISTE o +1 Cortisol é aplicado sempre (uma vez por fiscalização).
+- **Atleta (Fôlego Extra):** a escolha é oferecida a cada ciclo positivo enquanto a habilidade do ano não foi usada; "recusar" não consome.
+- **Empreendedora (Visão de Negócios):** troca explícita da opção selecionada (comando próprio), só em casas não essenciais, de dívida ou
+  oportunidade, nunca em tributos; considera "desfavorável" opção com custo ou ganho de Toxina/Cortisol/Dívidas.
+- **Prazo do veículo:** `rodadasCompletas + 9 + 1` na compra e `+3` na manutenção (ver INV05/INV06).
+- **Undo local:** pilha em memória (não sobrevive a recarregar o aplicativo); proibido no modo online.
+
+- **Playtest de 27/11/2026 (regras `4.2-pretest`, decisões do usuário; análise em `Docs/V4/05_validacao/playtest_2026-11-27.md`).**
+  Multiplicadores inteiros; 3 casas por barra positiva (máximo 6 com carro ou habilidade, sem acumular); hospital com opção
+  "ficar sem pagar" (recuperação emergencial, exceto no Difícil); Fôlego Extra da Atleta automático, sem acumular e sem
+  recusa; entrada de jogador só no início de um ano e saída com encerramento de conta; Cofre público na posição 19 e
+  Direto para o hospital na 28 (IDs H28/H19 mantidos).
+- **DECISION_REQUIRED — Fôlego Extra automático.** Ao torná-lo automático, a alternativa "reduzir 1 ponto-base negativo"
+  deixou de existir (fica só "avança o dobro"). Para voltar à escolha manual: `athlete_ability_automatic = false`.
+- **DECISION_REQUIRED — arredondamento dos multiplicadores.** Mapeamento aplicado: 0,75 e 1,25 → 1; 1,5 e 1,75 → 2;
+  0,5 e 0,25 → 1; 2,5 → 3. Com isso, Fácil negativo ficou igual ao Médio (1) e algumas profissões perderam a diferença
+  em atributos (ex.: Professora Cidadania 1,25 → 1). Confirmar após a próxima bateria.
+- **DECISION_REQUIRED — ritmo com 3 casas por barra.** Ainda não medido em partida física; repetir a contagem
+  (casas do peão por rodada) no próximo playtest.
+- **DECISION_REQUIRED — contagem das jogadas extras por dados iguais.** Implementado: dados iguais dão até **3 jogadas extras** por turno (no máximo 4 lançamentos); depois, mesmo com novo par, a vez passa. Se a intenção for "3 lançamentos no total", alterar `doubles_extra_rolls_max` para 2 em `parametros.json`. Sem jogada extra após internação/eliminação.
+
+- **DECISION_REQUIRED — símbolo mostrado no LCD do cofre ("R$" x "CRIA").** A moeda do jogo agora se chama **CRIA Coin** (tela, regras e documentos).
+  Pelo pedido do usuário, o LCD mostra o valor como `R$0,00` (e `R$28.260,00` etc.). Para trocar o prefixo do display (por exemplo `CRIA 28.260,00`),
+  basta mudar `CURRENCY_PREFIX` em `Docs/Hardware/cofre_display/cofre_protocol.h` e `CofferProtocol.DisplayPrefix` em `V4Coffer.cs` (os vetores
+  de teste `money` precisam ser regerados com `tests/make_vectors.py`). O valor enviado é sempre o mesmo número inteiro de CRIA Coin × 100.
+- **Nomes das colunas dos dados** (`custo_umr`, `base_umr`, `recompensa_imediata_umr`, `retorno_total_umr`, `salario_apos_umr`) foram mantidos: são identificadores
+  estáveis do conteúdo, não texto de tela. Só o texto visível trocou de "UMR" para "CRIA Coin". Salvamentos antigos não abrem mais
+  (o hash do conteúdo mudou porque os textos das cartas mudaram).
+- **DECISION_REQUIRED — hardware do cofre.** Módulo em uso confirmado em 27/11/2026: OLED 0,96" I2C SSD1306 (0x3C) num Arduino Uno
+  (clone CH340), testado com o protocolo do cofre pelo `Docs/Hardware/cofre_display/Test-CofreDisplay.ps1`. O sketch agora usa o OLED por
+  padrão e mantém o LCD 1602 como opção (`COFRE_DISPLAY_OLED 0`, não testado). Ainda falta: confirmar se o kit final usa OLED ou LCD,
+  testar a legibilidade do OLED na mesa e validar o fluxo completo pelo painel do cofre dentro do jogo.
+

@@ -1,0 +1,6 @@
+﻿config,professions,seed,steps,rounds,ended,winner,hospital_events,eliminated,min_bank,leader_pawns_done,leader_progress_of_228
+B1_facil,P03+P05,501,148,30,victory,P05,2,0,21548,4,228
+B1_facil,P03+P05,502,208,42,victory,P03,3,0,15683,4,228
+B1_facil,P03+P05,503,151,30,victory,P03,3,0,22626,4,228
+B1_facil,P03+P05,504,105,18,victory,P03,1,0,25285,4,228
+B1_medio,P01+P03+P06,601,7001,65,limit,,11,0,1018,3,171
