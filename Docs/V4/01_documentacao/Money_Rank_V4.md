@@ -357,7 +357,7 @@ Os fatores incidem nos ganhos-base e são combinados com a dificuldade.
 | Médica | 700 | 1 | 1 | 1 | 1 | 2 | 1 |
 | Economista | 500 | 1 | 2 | 1 | 1 | 1 | 1 |
 | Atleta | 300 | 1 | 1 | 1 | 1 | 1 | 2 |
-| Empreendedora | 350 | 1 | 2 | 1 | 1 | 2 | 1 |
+| Empreendedora | 350 | 1 | 2 | 1 | 1 | 2 | 2 |
 | Motorista | 400 | 1 | 1 | 1 | 2 | 1 | 1 |
 
 ### 16.3. Cartas de evolução por profissão
@@ -431,3 +431,4 @@ Pedidas pelo responsável do produto depois do playtest de 2 anos de jogo; **pre
 
 ## 19. Ajuste de balanceamento solicitado em 01/12/2026
 - Professora: multiplicador de Cortisol aumentado de ×1 para ×2. O valor inicial da barra continua em zero; o ajuste aumenta os ganhos de Cortisol recebidos em eventos.
+- Empreendedora: multiplicador de Dívidas aumentado de ×1 para ×2. O valor inicial da barra continua em zero; o ajuste dobra os pontos de Dívida recebidos em eventos.
